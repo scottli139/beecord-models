@@ -13,28 +13,32 @@ long_wav="$4"
 output_dir="$5"
 threads="$6"
 
-offline_bin="$(find "$runtime_root" -type f -name sherpa-onnx-offline -print -quit)"
-vad_bin="$(find "$runtime_root" -type f -name sherpa-onnx-vad-with-offline-asr -print -quit)"
-if [ -z "$offline_bin" ] || [ -z "$vad_bin" ]; then
-  echo "sherpa-onnx-offline or sherpa-onnx-vad-with-offline-asr not found" >&2
-  exit 1
-fi
-chmod +x "$offline_bin" "$vad_bin"
 mkdir -p "$output_dir"
-
-common_args=(
-  "--fire-red-asr-encoder=${model_root}/encoder.int8.onnx"
-  "--fire-red-asr-decoder=${model_root}/decoder.int8.onnx"
-  "--tokens=${model_root}/tokens.txt"
-  "--num-threads=${threads}"
-)
+spike_bin="${output_dir}/firered-aed-spike"
+clang -std=c11 -O2 -Wall -Wextra -Werror \
+  -I "${runtime_root}/include" \
+  "$(dirname "$0")/firered_aed_spike.c" \
+  -L "${runtime_root}/lib" -lsherpa-onnx-c-api \
+  -Wl,-rpath,"${runtime_root}/lib" \
+  -o "$spike_bin"
 
 /usr/bin/time -l \
-  "$offline_bin" "${common_args[@]}" "${model_root}/test_wavs/0.wav" \
+  "$spike_bin" direct \
+  "${model_root}/encoder.int8.onnx" \
+  "${model_root}/decoder.int8.onnx" \
+  "${model_root}/tokens.txt" \
+  "$threads" \
+  "${model_root}/test_wavs/0.wav" \
   >"${output_dir}/direct.out" 2>"${output_dir}/direct.time"
 
 /usr/bin/time -l \
-  "$vad_bin" "${common_args[@]}" "--silero-vad-model=${silero_vad}" "$long_wav" \
+  "$spike_bin" vad \
+  "${model_root}/encoder.int8.onnx" \
+  "${model_root}/decoder.int8.onnx" \
+  "${model_root}/tokens.txt" \
+  "$threads" \
+  "$long_wav" \
+  "$silero_vad" \
   >"${output_dir}/long.out" 2>"${output_dir}/long.time"
 
 python3 "$(dirname "$0")/parse_spike.py" \
