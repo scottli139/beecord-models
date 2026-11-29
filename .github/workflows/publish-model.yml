@@ -45,6 +45,7 @@ jobs:
           python3 scripts/prepare_release.py \
             --manifest "manifests/${MODEL_ID}.json" \
             --archive "downloads/${ARCHIVE_NAME}" \
+            --license "licenses/${MODEL_ID}/LICENSE" \
             --output release-assets
 
       - name: Create or update draft release

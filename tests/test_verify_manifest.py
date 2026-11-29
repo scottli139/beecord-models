@@ -91,11 +91,12 @@ class PrepareReleaseTests(unittest.TestCase):
             entry["sizeBytes"] = len(payload)
             entries.append((f"model/{entry['path']}", payload))
         entries.extend([
-            ("model/LICENSE", b"Apache License\nVersion 2.0\n"),
             ("model/README.md", b"upstream readme\n"),
         ])
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            license_path = root / "LICENSE"
+            license_path.write_bytes(b"Apache License\nVersion 2.0\n")
             archive = root / data["archive"]["filename"]
             self.write_archive(archive, entries)
             data["archive"]["sizeBytes"] = archive.stat().st_size
@@ -103,7 +104,9 @@ class PrepareReleaseTests(unittest.TestCase):
             manifest_path = root / "manifest.json"
             manifest_path.write_text(json.dumps(data), encoding="utf-8")
 
-            completed = prepare_release.prepare_release(manifest_path, archive, root / "assets")
+            completed = prepare_release.prepare_release(
+                manifest_path, archive, root / "assets", license_path
+            )
             self.assertEqual(completed["verification"]["level"], "extracted")
             self.assertFalse(completed["verification"]["fileSha256Pending"])
             for name in (

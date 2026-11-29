@@ -41,7 +41,12 @@ def safe_extract(archive: Path, destination: Path) -> None:
                 raise ManifestError(f"unsupported archive member: {member.name}")
 
 
-def prepare_release(manifest_path: Path, archive: Path, output: Path) -> dict:
+def prepare_release(
+    manifest_path: Path,
+    archive: Path,
+    output: Path,
+    license_override: Path | None = None,
+) -> dict:
     manifest = load_manifest(manifest_path)
     verify_archive(manifest, archive)
     if output.exists():
@@ -86,21 +91,31 @@ def prepare_release(manifest_path: Path, archive: Path, output: Path) -> dict:
             file_hashes[entry["path"]] = digest
             file_checksums.append(f"{digest}  {entry['path']}")
 
-        licenses = [
-            path for path in work.rglob("*")
-            if path.is_file() and path.name.lower().startswith("license")
-        ]
+        if license_override is not None:
+            if not license_override.is_file():
+                raise ManifestError(f"license file not found: {license_override}")
+            license_path = license_override
+            license_source = "external"
+        else:
+            licenses = [
+                path for path in work.rglob("*")
+                if path.is_file() and path.name.lower().startswith("license")
+            ]
+            readmes = [path for path in work.rglob("README.md") if path.is_file()]
+            if len(licenses) != 1 or len(readmes) != 1:
+                file_names = sorted(
+                    str(path.relative_to(work)) for path in work.rglob("*") if path.is_file()
+                )
+                raise ManifestError(
+                    f"archive must contain exactly one license file and README.md; "
+                    f"found {len(licenses)} license files and {len(readmes)} README.md; "
+                    f"files={file_names}"
+                )
+            license_path = licenses[0]
+            license_source = "archive"
         readmes = [path for path in work.rglob("README.md") if path.is_file()]
-        if len(licenses) != 1 or len(readmes) != 1:
-            file_names = sorted(
-                str(path.relative_to(work)) for path in work.rglob("*") if path.is_file()
-            )
-            raise ManifestError(
-                f"archive must contain exactly one license file and README.md; "
-                f"found {len(licenses)} license files and {len(readmes)} README.md; "
-                f"files={file_names}"
-            )
-        license_path = licenses[0]
+        if len(readmes) != 1:
+            raise ManifestError(f"archive must contain exactly one README.md; found {len(readmes)}")
         readme_path = readmes[0]
         license_text = license_path.read_text(encoding="utf-8")
         if "Apache License" not in license_text or "Version 2.0" not in license_text:
@@ -129,6 +144,10 @@ def prepare_release(manifest_path: Path, archive: Path, output: Path) -> dict:
                     "archive": manifest["archive"],
                     "fileSha256": file_hashes,
                     "completedManifest": completed_manifest.name,
+                    "license": {
+                        "source": license_source,
+                        "sha256": hashlib.sha256(license_path.read_bytes()).hexdigest(),
+                    },
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -146,13 +165,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--license", type=Path, help="license file to use when the archive omits it")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        completed = prepare_release(args.manifest, args.archive, args.output)
+        completed = prepare_release(args.manifest, args.archive, args.output, args.license)
     except (ManifestError, OSError, tarfile.TarError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
