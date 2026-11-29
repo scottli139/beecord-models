@@ -1,0 +1,73 @@
+name: macos-spike
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-firered-aed-spike
+  cancel-in-progress: false
+
+env:
+  SHERPA_ARCHIVE: sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts.tar.bz2
+  SHERPA_SHA256: 563e084981190996f3f5620000b1c62447182ff01ff39dea1158df9dc4fd229c
+  SHERPA_URL: https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts.tar.bz2
+  MODEL_ARCHIVE: sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26.tar.bz2
+  MODEL_SHA256: 43015b3f1643a5688b4821e8ed323473d38b798c4ec291471fe00df1bcfc4f1c
+  MODEL_URL: https://github.com/scottli139/beecord-models/releases/download/beecord-models-2026.02.26/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26.tar.bz2
+  SILERO_URL: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+  SILERO_SHA256: 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6
+  LONG_AUDIO_URL: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/lei-jun-test.wav
+
+jobs:
+  spike:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            arch: arm64
+          - os: macos-26-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download fixed dependencies
+        run: |
+          mkdir -p downloads runtime model
+          curl -fL --retry 3 --retry-delay 2 -o "downloads/${SHERPA_ARCHIVE}" "${SHERPA_URL}"
+          echo "${SHERPA_SHA256}  downloads/${SHERPA_ARCHIVE}" | shasum -a 256 --check -
+          curl -fL --retry 3 --retry-delay 2 -o "downloads/${MODEL_ARCHIVE}" "${MODEL_URL}"
+          echo "${MODEL_SHA256}  downloads/${MODEL_ARCHIVE}" | shasum -a 256 --check -
+          curl -fL --retry 3 --retry-delay 2 -o downloads/silero_vad.onnx "${SILERO_URL}"
+          echo "${SILERO_SHA256}  downloads/silero_vad.onnx" | shasum -a 256 --check -
+          curl -fL --retry 3 --retry-delay 2 -o downloads/lei-jun-test.wav "${LONG_AUDIO_URL}"
+
+      - name: Extract dependencies
+        run: |
+          tar -xjf "downloads/${SHERPA_ARCHIVE}" -C runtime
+          tar -xjf "downloads/${MODEL_ARCHIVE}" -C model
+          test -f downloads/silero_vad.onnx
+          test -f downloads/lei-jun-test.wav
+
+      - name: Run AED spike
+        run: |
+          chmod +x scripts/run_macos_spike.sh
+          scripts/run_macos_spike.sh \
+            runtime \
+            model/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26 \
+            downloads/silero_vad.onnx \
+            downloads/lei-jun-test.wav \
+            "spike-${{ matrix.arch }}" \
+            2
+
+      - name: Upload spike results
+        uses: actions/upload-artifact@v4
+        with:
+          name: firered-aed-spike-${{ matrix.arch }}
+          path: spike-${{ matrix.arch }}/
+          retention-days: 30
