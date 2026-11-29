@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+downloads/
+models/
+*.tar.bz2
+*.onnx
+*.partial

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "fireredasr2-aed-int8-2026-02-26",
+  "displayName": "FireRedASR2-AED Chinese/English INT8",
+  "provider": "fireredasr2-aed",
+  "variant": "zh_en-int8",
+  "license": "Apache-2.0",
+  "source": {
+    "upstreamModel": "FireRedTeam/FireRedASR2-AED",
+    "upstreamCode": "FireRedTeam/FireRedASR2S",
+    "conversionPackage": "csukuangfj2/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26",
+    "conversionRevision": "374cff185e952c40fcf2f6da972a3b6cf340608d",
+    "conversionRuntime": "sherpa-onnx",
+    "conversionRuntimeVersion": "2.0.3",
+    "upstreamTrainingWeightRevision": null,
+    "provenanceNote": "The ONNX package is a third-party sherpa-onnx conversion, not a FireRedTeam-published ONNX asset. The original training-weight revision was not recorded in the conversion metadata available during repository setup."
+  },
+  "archive": {
+    "filename": "sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26.tar.bz2",
+    "sizeBytes": 838589068,
+    "sha256": "43015b3f1643a5688b4821e8ed323473d38b798c4ec291471fe00df1bcfc4f1c",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26.tar.bz2",
+    "releaseTag": "asr-models"
+  },
+  "files": [
+    {
+      "path": "encoder.int8.onnx",
+      "sizeBytes": 817286833
+    },
+    {
+      "path": "decoder.int8.onnx",
+      "sizeBytes": 417291928
+    },
+    {
+      "path": "tokens.txt",
+      "sizeBytes": 79172
+    }
+  ],
+  "runtime": {
+    "sherpaOnnxVersion": "2.0.3",
+    "onnxRuntime": "Use the ONNX Runtime bundled with sherpa-onnx 2.0.3",
+    "sampleRate": 16000,
+    "channels": 1,
+    "bitsPerSample": 16,
+    "featureDim": 80,
+    "decodingMethod": "greedy_search",
+    "recommendedMaxSpeechSeconds": 20,
+    "upstreamMaxSpeechSeconds": 60
+  },
+  "distribution": {
+    "modelStorage": "github-release-asset",
+    "gitLfs": false,
+    "publicDownload": true
+  },
+  "verification": {
+    "level": "archive",
+    "fileSha256Pending": true
+  }
+}
