@@ -14,7 +14,7 @@ Third-party components retain their own licenses. The root `LICENSE` applies to 
 
 The planned INT8 ONNX package is a third-party conversion published by `csukuangfj2`, not a FireRedTeam-published ONNX model. The conversion revision is pinned in the model manifest.
 
-Before the first model release, this repository must include the exact LICENSE and upstream README shipped with the conversion archive.
+The upstream model archive does not contain a license file. The Release therefore includes the Apache-2.0 license from the official FireRedASR2S repository at commit `4e7d9aaf4482a47cec1724807026b9b151926eb5`, SHA256 `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4`. The conversion package model card records Apache-2.0; its upstream README is preserved with the Release.
 
 ## sherpa-onnx
 
@@ -55,8 +55,7 @@ A model Release must include:
 
 1. The exact model archive and `SHA256SUMS`.
 2. The corresponding model manifest with full per-file SHA256 values.
-3. FireRed and conversion-package LICENSE files.
-4. Upstream README and attribution information.
-5. Runtime and VAD notices for any additional bundled component.
+3. The official FireRedASR2S Apache-2.0 `LICENSE` and the archive's upstream `README.md`.
+4. Runtime and VAD notices for any additional bundled component.
 
 Public availability is not a substitute for license compliance.

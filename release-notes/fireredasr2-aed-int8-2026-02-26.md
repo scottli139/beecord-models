@@ -13,6 +13,8 @@ This release mirrors the sherpa-onnx Chinese/English INT8 conversion of FireRedA
 
 This is a third-party sherpa-onnx conversion, not a FireRedTeam-published ONNX model. The original training-weight revision was not recorded in the available conversion metadata.
 
+The upstream model archive does not contain a license file. This Release includes the Apache-2.0 license from the official FireRedASR2S repository at commit `4e7d9aaf4482a47cec1724807026b9b151926eb5`; its SHA256 is `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4`.
+
 ## Archive
 
 - File: `sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26.tar.bz2`

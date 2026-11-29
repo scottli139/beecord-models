@@ -6,7 +6,7 @@ No model binary is distributed at the skeleton stage. Before publishing the firs
 
 | Component | Required material |
 |---|---|
-| FireRedASR2-AED conversion package | Exact `LICENSE` and `UPSTREAM-README.md` from the archive |
+| FireRedASR2-AED conversion package | Official FireRedASR2S Apache-2.0 `LICENSE` from `fireredasr2-aed-int8-2026-02-26/`, plus `UPSTREAM-README.md` from the archive |
 | sherpa-onnx runtime | Apache-2.0 license and any bundled NOTICE |
 | ONNX Runtime | MIT license and `ThirdPartyNotices.txt` |
 | Silero VAD, if bundled separately | MIT license and model-card attribution |
