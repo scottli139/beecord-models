@@ -7,14 +7,12 @@ if [ "$#" -ne 6 ]; then
 fi
 
 runtime_root="$1"
-if [ ! -d "${runtime_root}/include" ]; then
-  include_dir="$(find "$runtime_root" -type d -name include -print -quit)"
-  if [ -z "$include_dir" ]; then
-    echo "sherpa-onnx headers not found under ${runtime_root}" >&2
-    exit 1
-  fi
-  runtime_root="$(dirname "$include_dir")"
+sherpa_lib="$(find "$runtime_root" -type f -name libsherpa-onnx-c-api.dylib -print -quit)"
+if [ -z "$sherpa_lib" ]; then
+  echo "libsherpa-onnx-c-api.dylib not found under ${runtime_root}" >&2
+  exit 1
 fi
+lib_dir="$(dirname "$sherpa_lib")"
 model_root="$2"
 silero_vad="$3"
 long_wav="$4"
@@ -24,10 +22,10 @@ threads="$6"
 mkdir -p "$output_dir"
 spike_bin="${output_dir}/firered-aed-spike"
 clang -std=c11 -O2 -Wall -Wextra -Werror \
-  -I "${runtime_root}/include" \
+  -I "$(dirname "$0")/vendor" \
   "$(dirname "$0")/firered_aed_spike.c" \
-  -L "${runtime_root}/lib" -lsherpa-onnx-c-api \
-  -Wl,-rpath,"${runtime_root}/lib" \
+  -L "$lib_dir" -lsherpa-onnx-c-api \
+  -Wl,-rpath,"$lib_dir" \
   -o "$spike_bin"
 
 /usr/bin/time -l \
