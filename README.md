@@ -10,6 +10,8 @@ The first model Release is published: [FireRedASR2-AED INT8 (2026-02-26)](https:
 
 No model binary is stored in Git or Git LFS. The Release contains the fixed archive, archive and per-file checksums, the completed manifest, the official FireRed license, and the upstream README.
 
+The first macOS feasibility spike is recorded in [docs/spikes/firered-aed-macos-2026-11-29.md](docs/spikes/firered-aed-macos-2026-11-29.md): Apple M1 meets the proposed targets; Intel is functional but misses the load and RTF targets.
+
 The first published model is the sherpa-onnx INT8 conversion of FireRedASR2-AED:
 
 | Item | Value |
@@ -43,6 +45,7 @@ GitHub Release assets are limited to 2 GiB per file. The planned 839 MB archive 
 | `tests/` | Unit tests for the verification tools |
 | `licenses/` | License files and redistribution checklist |
 | `release-notes/` | Versioned GitHub Release notes |
+| `docs/spikes/` | Reproducible model and platform feasibility reports |
 | `.github/workflows/` | Fast validation and manual CI-driven model publication |
 
 ## Verify a manifest
