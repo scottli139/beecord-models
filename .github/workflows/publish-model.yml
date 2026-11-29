@@ -1,0 +1,75 @@
+name: publish-model
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_tag:
+        description: Type beecord-models-2026.02.26 to confirm publishing the fixed model
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-fireredasr2-aed-int8-2026-02-26
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: beecord-models-2026.02.26
+  MODEL_ID: fireredasr2-aed-int8-2026-02-26
+  ARCHIVE_NAME: sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26.tar.bz2
+  ARCHIVE_SHA256: 43015b3f1643a5688b4821e8ed323473d38b798c4ec291471fe00df1bcfc4f1c
+  UPSTREAM_URL: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26.tar.bz2
+
+jobs:
+  draft:
+    if: ${{ inputs.confirm_tag == 'beecord-models-2026.02.26' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Download fixed upstream archive
+        run: |
+          mkdir -p downloads release-assets
+          curl -fL --retry 3 --retry-delay 2 \
+            --output "downloads/${ARCHIVE_NAME}" "${UPSTREAM_URL}"
+          echo "${ARCHIVE_SHA256}  downloads/${ARCHIVE_NAME}" | sha256sum --check -
+
+      - name: Verify archive and prepare release assets
+        run: |
+          python3 scripts/prepare_release.py \
+            --manifest "manifests/${MODEL_ID}.json" \
+            --archive "downloads/${ARCHIVE_NAME}" \
+            --output release-assets
+
+      - name: Create or update draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          assets=(
+            "downloads/${ARCHIVE_NAME}"
+            "release-assets/SHA256SUMS"
+            "release-assets/MODEL_FILES_SHA256SUMS"
+            "release-assets/${MODEL_ID}.json"
+            "release-assets/LICENSE"
+            "release-assets/UPSTREAM-README.md"
+            "release-assets/release-metadata.json"
+          )
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            is_draft="$(gh release view "${RELEASE_TAG}" --json isDraft --jq .isDraft)"
+            if [ "${is_draft}" != "true" ]; then
+              echo "Refusing to replace assets on a published release" >&2
+              exit 1
+            fi
+            gh release upload "${RELEASE_TAG}" "${assets[@]}" --clobber
+          else
+            gh release create "${RELEASE_TAG}" "${assets[@]}" \
+              --draft \
+              --title "FireRedASR2-AED INT8 (2026-02-26)" \
+              --notes-file release-notes/fireredasr2-aed-int8-2026-02-26.md
+          fi

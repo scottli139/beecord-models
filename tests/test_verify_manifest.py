@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import io
 import json
 import sys
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import prepare_release  # noqa: E402
 import verify_manifest  # noqa: E402
 
 
@@ -66,6 +69,61 @@ class ManifestTests(unittest.TestCase):
             (root / first["path"]).write_bytes(b"tampered")
             with self.assertRaises(verify_manifest.ManifestError):
                 verify_manifest.verify_extracted(data, root)
+
+
+class PrepareReleaseTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.manifest_path = ROOT / "manifests" / "fireredasr2-aed-int8-2026-02-26.json"
+        self.manifest = verify_manifest.load_manifest(self.manifest_path)
+
+    def write_archive(self, path: Path, entries: list[tuple[str, bytes]]) -> None:
+        with tarfile.open(path, mode="w:bz2") as handle:
+            for name, payload in entries:
+                info = tarfile.TarInfo(name)
+                info.size = len(payload)
+                handle.addfile(info, io.BytesIO(payload))
+
+    def test_prepare_release_completes_manifest_and_assets(self) -> None:
+        data = copy.deepcopy(self.manifest)
+        entries: list[tuple[str, bytes]] = []
+        for entry in data["files"]:
+            payload = entry["path"].encode("utf-8")
+            entry["sizeBytes"] = len(payload)
+            entries.append((f"model/{entry['path']}", payload))
+        entries.extend([
+            ("model/LICENSE", b"Apache License\nVersion 2.0\n"),
+            ("model/README.md", b"upstream readme\n"),
+        ])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / data["archive"]["filename"]
+            self.write_archive(archive, entries)
+            data["archive"]["sizeBytes"] = archive.stat().st_size
+            data["archive"]["sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps(data), encoding="utf-8")
+
+            completed = prepare_release.prepare_release(manifest_path, archive, root / "assets")
+            self.assertEqual(completed["verification"]["level"], "extracted")
+            self.assertFalse(completed["verification"]["fileSha256Pending"])
+            for name in (
+                "SHA256SUMS",
+                "MODEL_FILES_SHA256SUMS",
+                f"{data['id']}.json",
+                "LICENSE",
+                "UPSTREAM-README.md",
+                "release-metadata.json",
+            ):
+                self.assertTrue((root / "assets" / name).is_file(), name)
+
+    def test_archive_path_traversal_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "malicious.tar.bz2"
+            self.write_archive(archive, [("../escape.txt", b"bad")])
+            with self.assertRaises(verify_manifest.ManifestError):
+                prepare_release.safe_extract(archive, root / "extracted")
+            self.assertFalse((root / "escape.txt").exists())
 
 
 if __name__ == "__main__":
