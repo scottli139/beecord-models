@@ -35,7 +35,7 @@ jobs:
 
       - name: Download fixed upstream archive
         run: |
-          mkdir -p downloads release-assets
+          mkdir -p downloads
           curl -fL --retry 3 --retry-delay 2 \
             --output "downloads/${ARCHIVE_NAME}" "${UPSTREAM_URL}"
           echo "${ARCHIVE_SHA256}  downloads/${ARCHIVE_NAME}" | sha256sum --check -
