@@ -1,8 +1,6 @@
 # License files
 
-The repository-root [LICENSE](../LICENSE) covers original metadata and tooling in this repository.
-
-No model binary is distributed at the skeleton stage. Before publishing the first model Release, add the exact upstream license files and notices to a versioned directory, for example:
+The repository-root [LICENSE](../LICENSE) covers original metadata and tooling in this repository. Model binaries are distributed only as GitHub Release assets.
 
 | Component | Required material |
 |---|---|

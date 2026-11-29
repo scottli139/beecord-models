@@ -1,8 +1,6 @@
 # Third-party notices
 
-This repository distributes metadata and tooling only at the skeleton stage. No model binary is currently included.
-
-Third-party components retain their own licenses. The root `LICENSE` applies to original files in this repository and does not relicense third-party models or runtimes.
+This repository's Git history distributes metadata and tooling only. Model binaries are published as GitHub Release assets and retain their own licenses. The root `LICENSE` applies to original files in this repository and does not relicense third-party models or runtimes.
 
 ## FireRedASR2
 

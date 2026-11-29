@@ -6,9 +6,11 @@ This repository is maintained by `scottli139`. It is not an official repository 
 
 ## Status
 
-Repository skeleton only. No model binary has been mirrored or published here yet.
+The first model Release is published: [FireRedASR2-AED INT8 (2026-02-26)](https://github.com/scottli139/beecord-models/releases/tag/beecord-models-2026.02.26).
 
-The first planned model is the sherpa-onnx INT8 conversion of FireRedASR2-AED:
+No model binary is stored in Git or Git LFS. The Release contains the fixed archive, archive and per-file checksums, the completed manifest, the official FireRed license, and the upstream README.
+
+The first published model is the sherpa-onnx INT8 conversion of FireRedASR2-AED:
 
 | Item | Value |
 |---|---|
@@ -40,7 +42,8 @@ GitHub Release assets are limited to 2 GiB per file. The planned 839 MB archive 
 | `scripts/` | Dependency-free manifest and checksum verification tools |
 | `tests/` | Unit tests for the verification tools |
 | `licenses/` | License files and redistribution checklist |
-| `.github/workflows/` | Fast validation that never downloads model binaries |
+| `release-notes/` | Versioned GitHub Release notes |
+| `.github/workflows/` | Fast validation and manual CI-driven model publication |
 
 ## Verify a manifest
 
@@ -67,7 +70,7 @@ python3 scripts/verify_manifest.py extracted \
   --root /path/to/extracted-model
 ```
 
-The current manifest pins the archive checksum and file sizes. Per-file SHA256 values must be added before the first model release; the `extracted` command deliberately refuses to approve files without them.
+The manifest pins the archive checksum, file sizes, and full per-file SHA256 values. The `extracted` command refuses to approve files when any required digest is missing.
 
 ## Before publishing a model
 
