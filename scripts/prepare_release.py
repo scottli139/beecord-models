@@ -86,10 +86,15 @@ def prepare_release(manifest_path: Path, archive: Path, output: Path) -> dict:
             file_hashes[entry["path"]] = digest
             file_checksums.append(f"{digest}  {entry['path']}")
 
-        license_path = model_root / "LICENSE"
-        readme_path = model_root / "README.md"
-        if not license_path.is_file() or not readme_path.is_file():
-            raise ManifestError("archive must contain LICENSE and README.md beside the model files")
+        licenses = [path for path in work.rglob("LICENSE") if path.is_file()]
+        readmes = [path for path in work.rglob("README.md") if path.is_file()]
+        if len(licenses) != 1 or len(readmes) != 1:
+            raise ManifestError(
+                f"archive must contain exactly one LICENSE and README.md; "
+                f"found {len(licenses)} LICENSE and {len(readmes)} README.md"
+            )
+        license_path = licenses[0]
+        readme_path = readmes[0]
         license_text = license_path.read_text(encoding="utf-8")
         if "Apache License" not in license_text or "Version 2.0" not in license_text:
             raise ManifestError("upstream LICENSE is not the expected Apache-2.0 text")
