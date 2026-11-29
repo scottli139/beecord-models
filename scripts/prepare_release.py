@@ -86,12 +86,19 @@ def prepare_release(manifest_path: Path, archive: Path, output: Path) -> dict:
             file_hashes[entry["path"]] = digest
             file_checksums.append(f"{digest}  {entry['path']}")
 
-        licenses = [path for path in work.rglob("LICENSE") if path.is_file()]
+        licenses = [
+            path for path in work.rglob("*")
+            if path.is_file() and path.name.lower().startswith("license")
+        ]
         readmes = [path for path in work.rglob("README.md") if path.is_file()]
         if len(licenses) != 1 or len(readmes) != 1:
+            file_names = sorted(
+                str(path.relative_to(work)) for path in work.rglob("*") if path.is_file()
+            )
             raise ManifestError(
-                f"archive must contain exactly one LICENSE and README.md; "
-                f"found {len(licenses)} LICENSE and {len(readmes)} README.md"
+                f"archive must contain exactly one license file and README.md; "
+                f"found {len(licenses)} license files and {len(readmes)} README.md; "
+                f"files={file_names}"
             )
         license_path = licenses[0]
         readme_path = readmes[0]
