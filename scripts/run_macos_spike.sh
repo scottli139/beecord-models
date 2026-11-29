@@ -7,6 +7,14 @@ if [ "$#" -ne 6 ]; then
 fi
 
 runtime_root="$1"
+if [ ! -d "${runtime_root}/include" ]; then
+  include_dir="$(find "$runtime_root" -type d -name include -print -quit)"
+  if [ -z "$include_dir" ]; then
+    echo "sherpa-onnx headers not found under ${runtime_root}" >&2
+    exit 1
+  fi
+  runtime_root="$(dirname "$include_dir")"
+fi
 model_root="$2"
 silero_vad="$3"
 long_wav="$4"
